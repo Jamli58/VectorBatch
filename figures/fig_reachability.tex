@@ -1,0 +1,54 @@
+% Fig. 3: reachability against an allocation-oblivious adversary (Section VI-B), with
+% n = 60 validators, M = 400 items, a uniform replication factor r = 1..60, and f = 6, 9, 12, 15, 18.
+% (a) P_safe = (1 - P_viol(r))^M; (b) M * P_viol(r), on a log scale, where its zeros (r >= 3f + 1) drop out.
+% Data: ../paper_results/reachability.csv, computed exactly by python3 -m vbsim.reachability (no simulation).
+% Colors: an ordinal blue ramp, light to dark with f (steps 250-650, checked as an ordinal ramp).
+% Build: bash build.sh.
+\documentclass[border=1pt]{standalone}
+\usepackage{vbplots}   % fonts, colors and axis style of every figure of the paper 
+\usetikzlibrary{calc}
+
+\definecolor{reach6}{HTML}{84B9F3}
+\definecolor{reach9}{HTML}{519CED}
+\definecolor{reach12}{HTML}{257DE0}
+\definecolor{reach15}{HTML}{1B64BE}
+\definecolor{reach18}{HTML}{0F4A96}
+\providecommand\reachdata{../paper_results/reachability.csv}
+
+\pgfplotsset{
+  reach axis/.style={vb axis, scale only axis, width=3.25cm, height=2.4cm,
+    xmin=0, xmax=61, xtick={0, 20, 40, 60}, minor xtick={10, 30, 50}, xlabel={Replication factor $r$}},
+  % a curve per f, and its marks at r = 3k + 1, the replication factors at which ceil(r/3) grows
+  reach line/.style={line width=0.7pt, line join=round, color=reach#1},
+  reach marks/.style={only marks, mark=*, mark size=1.2pt, color=reach#1,
+    mark options={solid, fill=reach#1, draw=white, line width=0.3pt}, x filter/.expression={mod(x, 3) == 1 ? x : nan}},
+  % f = 18 has no mark in (a), where its P_safe is 0 or 1 at every r: pgfplots warns that that plot is empty
+  reach legend/.style={reach line=#1, mark=*, mark size=1.2pt, mark options={solid, fill=reach#1, draw=white}},
+}
+\tikzset{default r/.style={vbinksecond, line width=0.5pt, dash pattern=on 2pt off 1.2pt}}  % r = 40
+
+\begin{document}
+\begin{tikzpicture}
+  \begin{axis}[reach axis, name=a, ymin=-0.04, ymax=1.04, ytick={0, 0.5, 1}, minor ytick={0.25, 0.75},
+      ylabel={$P_{\mathrm{safe}}$}, legend to name=reachlegend, legend columns=5]
+    \draw[default r] ({axis cs:40,0} |- {rel axis cs:0,0}) -- ({axis cs:40,0} |- {rel axis cs:0,1});
+    % no marks where P_safe is 0 or 1, where the curves overlap
+    \pgfplotsinvokeforeach{6, 9, 12, 15, 18}{
+      \addlegendimage{reach legend=#1} \addlegendentry{$f = #1$}
+      \addplot[reach line=#1, forget plot] table[x=r, y=psafe_f#1] {\reachdata};
+      \addplot[reach marks=#1, forget plot, y filter/.expression={y > 0.001 && y < 0.999 ? y : nan}]
+        table[x=r, y=psafe_f#1] {\reachdata};}
+  \end{axis}
+  \begin{axis}[reach axis, name=b, at={(a.south east)}, anchor=south west, xshift=1.05cm,
+      ymode=log, ymin=0.02, ymax=400, log ticks with fixed point, ylabel={Items not regular}]
+    \draw[default r] ({axis cs:40,1} |- {rel axis cs:0,0}) -- ({axis cs:40,1} |- {rel axis cs:0,1});
+    % at r = 3f + 1 the count drops to 0, below the axis: the line runs down out of the panel
+    \pgfplotsinvokeforeach{6, 9, 12, 15, 18}{
+      \addplot[reach line=#1] table[x=r, y expr={\thisrow{items_f#1} == 0 ? 1e-4 : \thisrow{items_f#1}}] {\reachdata};
+      \addplot[reach marks=#1] table[x=r, y=items_f#1] {\reachdata};}
+  \end{axis}
+  \node[anchor=south] at ($(a.north west)!0.5!(b.north east) + (0, 0.08)$) {\pgfplotslegendfromname{reachlegend}};
+  \node[anchor=north, font=\scriptsize, text=vbink] at (a.outer south) {(a)};
+  \node[anchor=north, font=\scriptsize, text=vbink] at (b.outer south) {(b)};
+\end{tikzpicture}
+\end{document}

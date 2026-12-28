@@ -1,0 +1,36 @@
+% Style of the figures of Section VII (Evaluation): vbplots (fonts, palette, series names and marks of every
+% figure) plus four panels in a row for a figure* and one legend per figure or panel.
+% Data: \datadir of vbplots, by default the published summaries in ../paper_results/summary.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{evalplots}[2026/12/10 Figures of Section VII]
+\RequirePackage{vbplots}
+\usetikzlibrary{calc}
+\pgfplotsset{
+  eval axis/.style={vb axis, scale only axis, width=3.3cm, height=2.4cm},
+  eval next/.style={at={(#1.south east)}, anchor=south west, xshift=1.2cm},
+  % a second metric of the same series: hollow marks, dashed line
+  eval second/.style={vb hollow, dash pattern=on 2.2pt off 1.4pt},
+}
+% \evalline[plot options]{table}{series}{metric}: color and marker of the series from vbplots
+\newcommand\evalline[4][]{%
+  \addplot[/vbplots/#3, #1] table[x=x, y=#3_#4, y error=#3_#4_ci] {\datadir/#2.csv};}
+% \evalplot[plot options]{table}{series}{metric}{legend entry}
+\newcommand\evalplot[5][]{\evalline[#1]{#2}{#3}{#4}\addlegendentry{#5}}
+% \evalafter[plot options]{table}{series}{metric}: the metric minus x (a time after GST, with x = GST)
+\newcommand\evalafter[4][]{%
+  \addplot[/vbplots/#3, #1] table[x=x, y expr=\thisrow{#3_#4}-\thisrow{x}, y error=#3_#4_ci] {\datadir/#2.csv};}
+% \evaldiv[plot options]{table}{series}{metric}{divisor}: the metric divided by divisor (bytes to KB or MB)
+\newcommand\evaldiv[5][]{%
+  \addplot[/vbplots/#3, #1] table[x=x, y expr=\thisrow{#3_#4}/#5, y error expr=\thisrow{#3_#4_ci}/#5]
+    {\datadir/#2.csv};}
+% \evalas{series}{look}: a system under one of its strategies, drawn as the system (in this paper, EdgeBatch is
+% orange whether it disrupts or colludes, and CooperEDI and EdgeWatch keep one look under every strategy)
+\newcommand\evalas[2]{\pgfplotsset{/vbplots/#1/.style={/vbplots/#2}}}
+\evalas{eb_collude}{eb}
+\evalas{coop_promote}{coop} \evalas{coop_demote}{coop}
+\evalas{watch_truthful}{watch} \evalas{watch_promote}{watch} \evalas{watch_demote}{watch}
+% panel label under an axis, and a short title in its upper right corner
+\newcommand\evallabel[2]{\node[anchor=north, font=\scriptsize, text=vbink] at (#1.outer south) {(#2)};}
+\newcommand\evaltitle[1]{\node[anchor=north east, font=\scriptsize, text=vbinksecond, fill=white, inner sep=1pt]
+  at (rel axis cs:0.97,0.97) {#1};}
+\endinput

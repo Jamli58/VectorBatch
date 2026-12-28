@@ -1,0 +1,26 @@
+% Fig. 5, Section VII-C: E3 at the vote level, defaults of Table VI unless varied, Byzantine
+% validators under promote. (a) Items per task that are not decisive (solid) or not regular (dashed) against a
+% uniform r, for random (oblivious) and allocation-aware Byzantine sets; (b) the same with Zipf popularity (s = 1,
+% 20 replicas per item on average) against the floor r_min. Build: bash build.sh.
+\documentclass[border=1pt]{standalone}
+\usepackage{evalplots}
+\begin{document}
+\begin{tikzpicture}
+  \begin{axis}[eval axis, name=a, ymin=0, xtick={10, 20, 30, 40}, xlabel={Replication factor $r$},
+      ylabel={Items per task}, legend to name=itemslegend, legend columns=2]
+    \evalplot{e3_r}{oblivious_promote}{not_decisive}{Not decisive, oblivious}
+    \evalplot{e3_r}{aware_promote}{not_decisive}{Not decisive, aware}
+    \evalplot[eval second]{e3_r}{oblivious_promote}{not_regular}{Not regular, oblivious}
+    \evalplot[eval second]{e3_r}{aware_promote}{not_regular}{Not regular, aware}
+  \end{axis}
+  \begin{axis}[eval axis, name=b, eval next=a, ymin=0, xtick={0, 10, 20, 28}, xlabel={Floor $r_{\min}$},
+      ylabel={Items per task}]
+    \evalline{e3_floor}{oblivious_promote}{not_decisive}
+    \evalline{e3_floor}{aware_promote}{not_decisive}
+    \evalline[eval second]{e3_floor}{oblivious_promote}{not_regular}
+    \evalline[eval second]{e3_floor}{aware_promote}{not_regular}
+  \end{axis}
+  \node[anchor=south] at ($(a.north west)!0.5!(b.north east) + (0, 0.1)$) {\pgfplotslegendfromname{itemslegend}};
+  \evallabel{a}{a} \evallabel{b}{b}
+\end{tikzpicture}
+\end{document}

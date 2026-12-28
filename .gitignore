@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+/results/
+/results-*.tgz
+/check/
+/figures/build/

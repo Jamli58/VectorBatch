@@ -1,0 +1,45 @@
+% Fig. 4, Section VII-B: E2 at the vote level, defaults of Table VI unless varied, VectorBatch
+% under promote. (a) Replica precision over the replicas of honest servers against eta: EdgeBatch under disrupt,
+% CooperEDI and EdgeWatch under demote. (b) Replica recall against br over the replicas of honest servers and, for
+% VectorBatch, over all replicas: EdgeBatch under collude, CooperEDI and EdgeWatch under promote. (c) Items per task
+% whose verdicts contradict each other, under promote. (d) Replicas of honest servers per task without a verdict,
+% in thousands: CooperEDI under promote, EdgeWatch with truthful (solid) and promoting (dashed) Byzantine servers.
+% Build: bash build.sh.
+\documentclass[border=1pt]{standalone}
+\usepackage{evalplots}
+\begin{document}
+\begin{tikzpicture}
+  \begin{axis}[eval axis, name=a, xmode=log, xtick={0.05, 0.1, 0.25, 0.5, 1},
+      xticklabels={0.05, 0.1, 0.25, 0.5, 1}, ymin=-0.04, ymax=1.08,
+      xlabel={Corruption density $\eta$}, ylabel={Replica precision}]
+    \evalline{e2_eta}{eb_disrupt}{replica_honest_precision}
+    \evalline{e2_eta}{coop_demote}{replica_honest_precision}
+    \evalline[mark size=2.0pt]{e2_eta}{promote}{replica_honest_precision}
+    \evalline[vb hollow, mark size=1.45pt, dash pattern=on 1.8pt off 2.2pt]{e2_eta}{watch_demote}{replica_honest_precision}
+  \end{axis}
+  \begin{axis}[eval axis, name=b, eval next=a, ymin=-0.04, ymax=1.08, xtick={0, 0.1, 0.2, 0.3},
+      xlabel={Byzantine ratio $br$}, ylabel={Replica recall}, legend to name=detectlegend, legend columns=5]
+    \evalplot{e2_br}{promote}{replica_honest_recall}{VectorBatch}
+    \evalplot[eval second]{e2_br}{promote}{replica_all_recall}{VectorBatch, all replicas}
+    \evalplot{e2_br}{eb_collude}{replica_honest_recall}{EdgeBatch}
+    \evalplot{e2_br}{coop_promote}{replica_honest_recall}{CooperEDI}
+    \evalplot{e2_br}{watch_promote}{replica_honest_recall}{EdgeWatch}
+  \end{axis}
+  \begin{axis}[eval axis, name=c, eval next=b, ymin=-16, ymax=432, xtick={0, 0.1, 0.2, 0.3},
+      xlabel={Byzantine ratio $br$}, ylabel={Contradicted items}]
+    \evalline{e2_br}{coop_promote}{conflicts}
+    \evalline[mark size=2.0pt]{e2_br}{promote}{conflicts}
+    \evalline[vb hollow, mark size=1.45pt, dash pattern=on 1.8pt off 2.2pt]{e2_br}{watch_promote}{conflicts}
+  \end{axis}
+  \begin{axis}[eval axis, name=d, eval next=c, ymin=-0.4, ymax=10.8, xtick={0, 0.1, 0.2, 0.3},
+      xlabel={Byzantine ratio $br$}, ylabel={No verdict ($10^3$ replicas)}]
+    \evaldiv{e2_br}{coop_promote}{replica_unjudged}{1000}
+    \evaldiv{e2_br}{watch_truthful}{replica_unjudged}{1000}
+    \evaldiv[eval second]{e2_br}{watch_promote}{replica_unjudged}{1000}
+    \node[anchor=north west, font=\tiny, text=vbinksecond, align=left, inner sep=1pt] at (rel axis cs:0.04,0.95)
+      {solid: truthful\\[-1pt] dashed: promote};
+  \end{axis}
+  \node[anchor=south] at ($(a.north west)!0.5!(d.north east) + (0, 0.1)$) {\pgfplotslegendfromname{detectlegend}};
+  \evallabel{a}{a} \evallabel{b}{b} \evallabel{c}{c} \evallabel{d}{d}
+\end{tikzpicture}
+\end{document}

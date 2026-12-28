@@ -1,0 +1,101 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{vbplots}[2026/12/08 Style of the figures]
+% Panels of Section VII drawn from the summaries of vbsim.experiments.summary (DESIGN.md, Section 9).
+% A panel reads \datadir/<experiment>_<sweep>.csv, whose columns are x, index, and per series and
+% metric <series>_<metric> (the mean) and <series>_<metric>_ci (the 95% half-width).
+% Build: latexmk -pdf -outdir=build fig_*.tex      (data in ../paper_results/summary)
+%        latexmk -pdf -outdir=build -usepretex='\def\datadir{DIR}' fig_*.tex   (data elsewhere)
+% Colors: categorical slots of the validated palette (dataviz checks, white surface). A series
+% keeps its slot in every figure: VectorBatch blue, EdgeBatch orange, designs (b) aqua and
+% yellow, designs (a) magenta and green; every panel lists its series in a validated order.
+% Eight slots serve more than eight series, never in one panel: CooperEDI aqua and EdgeWatch red
+% (pentagon, triangle) appear only with VectorBatch, its adaptive encoding (violet diamond) and
+% EdgeBatch; design (b) on a DAG violet (a triangle pointing down) only with the designs.
+% Orange, aqua, yellow and magenta sit below 3:1 on white, so every series also has a marker
+% shape of its own, every panel with two series or more a legend, and the CSVs are the table view.
+\RequirePackage[T1]{fontenc}
+\RequirePackage{newtxtext,newtxmath}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18, table/col sep=comma}
+\providecommand\datadir{../paper_results/summary}
+
+\definecolor{vbink}{HTML}{191919}
+\definecolor{vbinksecond}{HTML}{666666}
+\definecolor{vbgrid}{HTML}{E7E7E7}
+\definecolor{vbaxis}{HTML}{C2C2C2}
+\definecolor{slotblue}{HTML}{257DE0}
+\definecolor{slotorange}{HTML}{F47230}
+\definecolor{slotaqua}{HTML}{00B894}
+\definecolor{slotyellow}{HTML}{F2A600}
+\definecolor{slotmagenta}{HTML}{EE7FAC}
+\definecolor{slotgreen}{HTML}{008A17}
+\definecolor{slotviolet}{HTML}{6A4CE2}
+\definecolor{slotred}{HTML}{EC4647}
+
+\pgfplotsset{
+  vb axis/.style={
+    width=4.5cm, height=3.6cm, scale only axis=false,
+    font=\scriptsize, label style={font=\scriptsize, text=vbink},
+    tick label style={font=\scriptsize, text=vbinksecond}, scaled ticks=false,
+    xticklabel style={/pgf/number format/fixed}, yticklabel style={/pgf/number format/fixed},
+    axis line style={vbaxis, line width=0.4pt}, tick style={vbaxis, line width=0.4pt},
+    major tick length=2pt, minor tick length=1pt,
+    grid=major, grid style={solid, vbgrid, line width=0.3pt},
+    unbounded coords=jump, xtickten={-9,...,12}, ytickten={-9,...,12},
+    legend style={font=\scriptsize, text=vbinksecond, draw=none, fill=none, inner sep=0pt,
+      at={(0.5,1.03)}, anchor=south, /tikz/every even column/.append style={column sep=4pt}},
+    legend columns=2, legend cell align=left, legend image post style={xscale=0.7},
+  },
+  vb legend columns/.style={legend columns=#1},
+  % Categorical sweeps: one column of markers per value, no lines between them.
+  vb categories/.style={xtick=data, xticklabel style={rotate=30, anchor=north east, inner sep=1pt},
+    enlarge x limits=0.12, every axis plot/.append style={only marks}},
+  vb series/.style={line width=0.9pt, line join=round, line cap=round, mark size=1.7pt,
+    mark options={solid, draw=white, line width=0.4pt},
+    /pgfplots/error bars/y dir=both, /pgfplots/error bars/y explicit,
+    /pgfplots/error bars/error bar style={line width=0.4pt, solid}},
+  % hollow marker in the series color (a second strategy under the same adversary)
+  vb hollow/.style={mark options={solid, fill=white, line width=0.6pt}},
+  vb large mark/.style={mark size=2.1pt},
+}
+
+% \vbname{series}{legend text}{color}{mark}: a series' look and name, the same in every figure.
+\newcommand\vbname[4]{\pgfplotsset{/vbplots/#1/.style={vb series, color=#3, mark=#4, mark options={fill=#3}},
+  /vbplots/name/#1/.initial={#2}}}
+\vbname{vb}{VectorBatch}{slotblue}{*}
+\vbname{vb_positional}{VectorBatch}{slotblue}{*}
+\vbname{vb_adaptive}{VectorBatch, adaptive}{slotviolet}{diamond*}
+\vbname{eb}{EdgeBatch}{slotorange}{square*}
+\vbname{b_pbft}{(b) PBFT}{slotaqua}{triangle*}
+\vbname{b_hotstuff}{(b) HotStuff}{slotyellow}{pentagon*}
+\vbname{a_pbft}{(a) PBFT}{slotmagenta}{diamond*}
+\vbname{a_hotstuff}{(a) HotStuff}{slotgreen}{square*}
+\vbname{b_dag}{(b) DAG}{slotviolet}{triangle*}
+\vbname{coop}{CooperEDI}{slotaqua}{pentagon*}
+\vbname{watch}{EdgeWatch}{slotred}{triangle*}
+\pgfplotsset{/vbplots/b_dag/.append style={every mark/.append style={rotate=180}}}
+\vbname{rsa2048_pk_positional}{Positional}{slotblue}{*}
+\vbname{rsa2048_pk_ternary}{Ternary}{slotred}{triangle*}
+\vbname{rsa2048_pk_adaptive}{Adaptive}{slotviolet}{diamond*}
+\vbname{promote}{VB, promote}{slotblue}{*}
+\vbname{split}{VB, split}{slotviolet}{diamond*}
+\vbname{eb_disrupt}{EB, disrupt}{slotorange}{square*}
+\vbname{eb_collude}{EB, collude}{slotred}{triangle*}
+\vbname{oblivious_promote}{Oblivious, promote}{slotblue}{*}
+\vbname{oblivious_split}{Oblivious, split}{slotblue}{square*}
+\vbname{aware_promote}{Aware, promote}{slotred}{triangle*}
+\vbname{aware_split}{Aware, split}{slotred}{diamond*}
+\pgfplotsset{/vbplots/oblivious_split/.append style={vb hollow}, /vbplots/aware_split/.append style={vb hollow}}
+% diamonds and pentagons look smaller than circles of the same size
+\pgfplotsset{/vbplots/vb_adaptive/.append style={vb large mark}, /vbplots/a_pbft/.append style={vb large mark},
+  /vbplots/rsa2048_pk_adaptive/.append style={vb large mark}, /vbplots/split/.append style={vb large mark},
+  /vbplots/aware_split/.append style={vb large mark}, /vbplots/b_hotstuff/.append style={vb large mark},
+  /vbplots/coop/.append style={vb large mark}}
+
+% \vbplot[table options]{table}{series}{metric}: the means of one series over a sweep with their
+% 95% confidence bars, in the series' look, named in the legend. Numeric sweeps plot over x;
+% categorical ones (vb categories) over the index column: \vbplot[x=index]{...}.
+\newcommand\vbplot[4][]{%
+  \addplot[/vbplots/#3] table[x=x, y=#3_#4, y error=#3_#4_ci, #1] {\datadir/#2.csv};
+  \addlegendentry{\pgfkeysvalueof{/vbplots/name/#3}}}
+\endinput

@@ -1,0 +1,51 @@
+% Fig. 8, Section VII-F: E6 at the event level, VectorBatch against designs (a) and (b) of
+% Section III-C with PBFT and HotStuff, and (b) on a DAG (n = 60, M = 400, r = 40, br = 0.15 under promote unless varied;
+% r = round(2n/3) when n varies). (a) messages per task and (c) latency against n; (b) MB sent per task and
+% (d) latency against M. 1 MB = 2^20 bytes. Build: bash build.sh.
+\documentclass[border=1pt]{standalone}
+\usepackage{evalplots}
+\begin{document}
+\begin{tikzpicture}
+  \begin{axis}[eval axis, name=a, ymode=log, xtick={20, 40, 60, 100}, xlabel={Validators $n$},
+      ylabel={Messages per task}, legend to name=designslegend, legend columns=6]
+    \evalplot{e6_n}{vb}{messages_task}{VectorBatch}
+    \evalplot{e6_n}{a_pbft}{messages_task}{(a) PBFT}
+    \evalplot{e6_n}{a_hotstuff}{messages_task}{(a) HotStuff}
+    \evalplot{e6_n}{b_pbft}{messages_task}{(b) PBFT}
+    \evalplot{e6_n}{b_hotstuff}{messages_task}{(b) HotStuff}
+    \evalplot{e6_n}{b_dag}{messages_task}{(b) DAG}
+  \end{axis}
+  \begin{axis}[eval axis, name=b, eval next=a, xmode=log, xtick={100, 400, 1600}, xticklabels={100, 400, 1600},
+      ymode=log,
+      xlabel={Items $M$},
+      ylabel={Sent per task (MB)}]
+    \evaldiv{e6_m}{vb}{bytes_task}{1048576}
+    \evaldiv{e6_m}{a_pbft}{bytes_task}{1048576}
+    \evaldiv{e6_m}{a_hotstuff}{bytes_task}{1048576}
+    \evaldiv{e6_m}{b_pbft}{bytes_task}{1048576}
+    \evaldiv{e6_m}{b_hotstuff}{bytes_task}{1048576}
+    \evaldiv{e6_m}{b_dag}{bytes_task}{1048576}
+  \end{axis}
+  \begin{axis}[eval axis, name=c, eval next=b, ymode=log, ytick={0.3, 1, 3}, yticklabels={0.3, 1, 3},
+      xtick={20, 40, 60, 100},
+      xlabel={Validators $n$}, ylabel={Latency (s)}]
+    \evalline{e6_n}{vb}{latency}
+    \evalline{e6_n}{a_pbft}{latency}
+    \evalline{e6_n}{a_hotstuff}{latency}
+    \evalline{e6_n}{b_pbft}{latency}
+    \evalline{e6_n}{b_hotstuff}{latency}
+    \evalline{e6_n}{b_dag}{latency}
+  \end{axis}
+  \begin{axis}[eval axis, name=d, eval next=c, xmode=log, xtick={100, 400, 1600}, xticklabels={100, 400, 1600},
+      ymode=log, ytick={0.3, 1, 3}, yticklabels={0.3, 1, 3}, xlabel={Items $M$}, ylabel={Latency (s)}]
+    \evalline{e6_m}{vb}{latency}
+    \evalline{e6_m}{a_pbft}{latency}
+    \evalline{e6_m}{a_hotstuff}{latency}
+    \evalline{e6_m}{b_pbft}{latency}
+    \evalline{e6_m}{b_hotstuff}{latency}
+    \evalline{e6_m}{b_dag}{latency}
+  \end{axis}
+  \node[anchor=south] at ($(a.north west)!0.5!(d.north east) + (0, 0.1)$) {\pgfplotslegendfromname{designslegend}};
+  \evallabel{a}{a} \evallabel{b}{b} \evallabel{c}{c} \evallabel{d}{d}
+\end{tikzpicture}
+\end{document}

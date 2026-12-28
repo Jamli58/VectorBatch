@@ -1,0 +1,9 @@
+key,value
+cpu,Intel(R) Xeon(R) Platinum 8374C CPU @ 2.70GHz
+cpus,8
+machine,x86_64
+memory_bytes,16232194048
+openssl,OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+platform,Linux-6.8.0-139-generic-x86_64-with-glibc2.39
+python,3.12.3
+python_openssl,OpenSSL 3.0.13 30 Jan 2024

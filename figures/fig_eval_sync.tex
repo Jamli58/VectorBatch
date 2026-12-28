@@ -1,0 +1,45 @@
+% Fig. 7, Section VII-E: E5 at the event level, periodic tasks until every decisive item has a verdict
+% at every honest validator (n = 60, M = 400, br = 0.15), VectorBatch against design (b) with PBFT, HotStuff and on
+% a DAG. (a)-(c) time from GST to the last verdict (from the
+% first start if GST = 0) against GST, with the messages sent before GST held until GST, delayed at random, or
+% cut between two halves of the servers; (d) latency against the link delay d, links U(d, 2d), GST = 0.
+% Build: bash build.sh.
+\documentclass[border=1pt]{standalone}
+\usepackage{evalplots}
+\pgfplotsset{gst axis/.style={eval axis, xtick={0, 2, 4, 6, 8}, ymin=0, ymax=4.3, xlabel={GST (s)},
+  ylabel={Time after GST (s)}}}
+\begin{document}
+\begin{tikzpicture}
+  \begin{axis}[gst axis, name=a, legend to name=synclegend, legend columns=4]
+    \evaltitle{held}
+    \evalafter{e5_gst_hold}{vb}{latency} \addlegendentry{VectorBatch}
+    \evalafter{e5_gst_hold}{b_pbft}{latency} \addlegendentry{(b) PBFT}
+    \evalafter{e5_gst_hold}{b_hotstuff}{latency} \addlegendentry{(b) HotStuff}
+    \evalafter{e5_gst_hold}{b_dag}{latency} \addlegendentry{(b) DAG}
+  \end{axis}
+  \begin{axis}[gst axis, name=b, eval next=a]
+    \evaltitle{random}
+    \evalafter{e5_gst_random}{vb}{latency}
+    \evalafter{e5_gst_random}{b_pbft}{latency}
+    \evalafter{e5_gst_random}{b_hotstuff}{latency}
+    \evalafter{e5_gst_random}{b_dag}{latency}
+  \end{axis}
+  \begin{axis}[gst axis, name=c, eval next=b]
+    \evaltitle{partition}
+    \evalafter{e5_gst_partition}{vb}{latency}
+    \evalafter{e5_gst_partition}{b_pbft}{latency}
+    \evalafter{e5_gst_partition}{b_hotstuff}{latency}
+    \evalafter{e5_gst_partition}{b_dag}{latency}
+  \end{axis}
+  \begin{axis}[eval axis, name=d, eval next=c, xmode=log, xtick={0.01, 0.03, 0.06, 0.12, 0.24},
+      xticklabels={10, 30, 60, 120, 240}, ymode=log, ytick={0.1, 0.3, 1, 3}, yticklabels={0.1, 0.3, 1, 3},
+      xlabel={Link delay $d$ (ms)}, ylabel={Latency (s)}]
+    \evalline{e5_delay}{vb}{latency}
+    \evalline{e5_delay}{b_pbft}{latency}
+    \evalline{e5_delay}{b_hotstuff}{latency}
+    \evalline{e5_delay}{b_dag}{latency}
+  \end{axis}
+  \node[anchor=south] at ($(a.north west)!0.5!(d.north east) + (0, 0.1)$) {\pgfplotslegendfromname{synclegend}};
+  \evallabel{a}{a} \evallabel{b}{b} \evallabel{c}{c} \evallabel{d}{d}
+\end{tikzpicture}
+\end{document}

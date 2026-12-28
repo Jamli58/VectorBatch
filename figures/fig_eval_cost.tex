@@ -1,0 +1,45 @@
+% Fig. 6, Section VII-D: E4 at the event level, one VectorBatch task (positional and adaptive Data
+% Votes) against one round of n EdgeBatch tasks and one task of CooperEDI and of EdgeWatch, whose Byzantine servers
+% vote truthfully (n = 60, M = 400, r = 40, br = 0.15 unless varied; r = round(2n/3) when n varies). (a) KB sent per
+% validator and (b) CPU time per validator against M; (c) KB per validator and (d) latency against n; EdgeBatch's
+% latency is that of the slowest task of the round, EdgeWatch's that of its last conclusion, and the adaptive
+% latency (not drawn) lies within 1% of the positional one. 1 KB = 1024 bytes. Build: bash build.sh.
+\documentclass[border=1pt]{standalone}
+\usepackage{evalplots}
+\begin{document}
+\begin{tikzpicture}
+  \begin{axis}[eval axis, name=a, xmode=log, ymode=log, xlabel={Items $M$}, ylabel={Sent per validator (KB)},
+      legend to name=costlegend, legend columns=5]
+    \evaldiv{e4_m}{vb_positional}{bytes_validator}{1024} \addlegendentry{VectorBatch}
+    \evaldiv{e4_m}{eb}{bytes_validator}{1024} \addlegendentry{EdgeBatch}
+    \evaldiv{e4_m}{coop}{bytes_validator}{1024} \addlegendentry{CooperEDI}
+    \evaldiv{e4_m}{watch}{bytes_validator}{1024} \addlegendentry{EdgeWatch}
+    \evaldiv{e4_m}{vb_adaptive}{bytes_validator}{1024} \addlegendentry{VectorBatch, adaptive}
+  \end{axis}
+  \begin{axis}[eval axis, name=b, eval next=a, xmode=log, ymode=log, xlabel={Items $M$},
+      ylabel={CPU per validator (s)}]
+    \evalline{e4_m}{eb}{cpu_mean}
+    \evalline{e4_m}{watch}{cpu_mean}
+    \evalline[mark size=2.0pt]{e4_m}{vb_positional}{cpu_mean}
+    \evalline[vb hollow, mark size=1.55pt, dash pattern=on 1.8pt off 2.2pt]{e4_m}{coop}{cpu_mean}
+  \end{axis}
+  \begin{axis}[eval axis, name=c, eval next=b, ymode=log, xtick={20, 60, 100, 150, 200}, xlabel={Validators $n$},
+      ylabel={Sent per validator (KB)}]
+    \evaldiv[mark size=2.0pt]{e4_n}{vb_positional}{bytes_validator}{1024}
+    \evaldiv{e4_n}{eb}{bytes_validator}{1024}
+    \evaldiv{e4_n}{coop}{bytes_validator}{1024}
+    \evaldiv{e4_n}{watch}{bytes_validator}{1024}
+    \evaldiv[vb hollow, mark size=1.65pt, dash pattern=on 1.8pt off 2.2pt]{e4_n}{vb_adaptive}{bytes_validator}{1024}
+  \end{axis}
+  \begin{axis}[eval axis, name=d, eval next=c, ymode=log, ytick={0.3, 1, 3, 10, 30, 100},
+      yticklabels={0.3, 1, 3, 10, 30, 100}, xtick={20, 60, 100, 150, 200},
+      xlabel={Validators $n$}, ylabel={Latency (s)}]
+    \evalline{e4_n}{vb_positional}{latency}
+    \evalline{e4_n}{eb}{latency_max}
+    \evalline{e4_n}{coop}{latency}
+    \evalline{e4_n}{watch}{latency}
+  \end{axis}
+  \node[anchor=south] at ($(a.north west)!0.5!(d.north east) + (0, 0.1)$) {\pgfplotslegendfromname{costlegend}};
+  \evallabel{a}{a} \evallabel{b}{b} \evallabel{c}{c} \evallabel{d}{d}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,2 @@
+started,finished,experiments,profile,reps,sweeps,master,workers,runs,failures,python,platform,code,costs
+2026-12-15T00:50:50+00:00,2026-12-15T04:20:30+00:00,e1 e2 e3 e4 e5 e6,full,,,20261208,8,5700,0,3.12.3,Linux-6.8.0-139-generic-x86_64-with-glibc2.39,92fb43d691e1,98f23e005849
