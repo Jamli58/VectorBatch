@@ -67,8 +67,12 @@ relay votes. `split` sends different votes to different receivers.
 - Sets of holders and of items are bitmasks (Python integers).
 
 ### 3.2 Roles and replica states
-- f = round(br n) Byzantine validators, chosen at random (oblivious) or by the local search of
-  `search.py` (aware), which looks for a set that leaves many items not regular.
+- round(br n) Byzantine validators (9 by default), chosen at random (oblivious) or by the local
+  search of `search.py` (aware), which looks for a set that leaves many items not regular.
+- The protocols do not know this number. VectorBatch and design (b) run with the largest f that
+  n allows, f = floor((n - 1) / 3). For n = 60, f is 19, so every `n - f` in this file is 41 and
+  every `f + 1` is 20. In design (a), the instance of an item with n_j holders tolerates
+  floor((n_j - 1) / 3) Byzantine holders.
 - c = round(er n) corrupted validators among the others. They follow the protocol, but each of
   their replicas is corrupted independently with probability eta.
 - Replicas of Byzantine validators have a true state too. It only serves to score their
@@ -198,8 +202,10 @@ learns the truth by comparing replicas.
 
 ### 10.4 In the experiments
 E2 runs both systems under all five strategies. E4 runs them with truthful Byzantine servers, the
-normal cost of the protocols. CooperEDI's latency is its last verdict. EdgeWatch's latency is its
-last conclusion, before the block.
+normal cost of the protocols. VectorBatch runs under `promote` there and EdgeBatch under `disrupt`;
+the columns `strategy` and `edge_strategy` of `e4.csv` refer to these two systems only.
+CooperEDI's latency is its last verdict. EdgeWatch's latency is its last conclusion, before the
+block.
 
 ## 11. Design (b) on a DAG
 
